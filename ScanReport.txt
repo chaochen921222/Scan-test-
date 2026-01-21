@@ -1,0 +1,182 @@
+檔案: tt.cs | [風險] 靜態記憶體狀態儲存 (Static State)
+    位置: 第 17 行
+    代碼: List<string> UserCache = new List<string>()
+    建議: 容器重啟後記憶體資料會消失。請改用 Redis 或資料庫儲存這類共用狀態。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 靜態記憶體狀態儲存 (Static State)
+    位置: 第 18 行
+    代碼: Dictionary<int, string> SessionStore = new Dictionary<int, string>()
+    建議: 容器重啟後記憶體資料會消失。請改用 Redis 或資料庫儲存這類共用狀態。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 靜態記憶體狀態儲存 (Static State)
+    位置: 第 19 行
+    代碼: ConcurrentDictionary<string, int> RequestCounts = new ConcurrentDictionary<string, int>()
+    建議: 容器重啟後記憶體資料會消失。請改用 Redis 或資料庫儲存這類共用狀態。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] HttpClient 連線管理
+    位置: 第 25 行
+    代碼: new HttpClient()
+    建議: 頻繁建立 HttpClient 會導致 Socket 耗盡 (SNAT Port Exhaustion)。請改用 IHttpClientFactory。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 本地時區依賴 (DateTime.Now)
+    位置: 第 30 行
+    代碼: DateTime.Now
+    建議: 容器預設為 UTC。請統一改用 DateTime.UtcNow，由前端或 API 層再轉換時區。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 伺服器名稱依賴
+    位置: 第 33 行
+    代碼: Environment.MachineName
+    建議: 容器 ID 經常變動，不應作為業務邏輯依賴。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 伺服器標識依賴
+    位置: 第 36 行
+    代碼: Dns.GetHostName()
+    建議: 容器環境中 IP 與 HostName 隨時會變動。請改用 Service Name 或環境變數進行服務發現。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 硬編碼網路連線
+    位置: 第 39 行
+    代碼: "localhost"
+    建議: 硬編碼位址無法在雲端動態擴展。請將連線資訊移至 appsettings.json 或環境變數中。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 硬編碼網路連線
+    位置: 第 40 行
+    代碼: "127.0.0.1"
+    建議: 硬編碼位址無法在雲端動態擴展。請將連線資訊移至 appsettings.json 或環境變數中。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] Windows 專屬組件依賴
+    位置: 第 44 行
+    代碼: Microsoft.Win32.Registry.GetValue
+    建議: Linux 容器不支援 Registry 與 Windows Service。請改用環境變數(ENV) 或 Sidecar 模式。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] Windows 專屬組件依賴
+    位置: 第 44 行
+    代碼: Microsoft.Win32.Registry
+    建議: Linux 容器不支援 Registry 與 Windows Service。請改用環境變數(ENV) 或 Sidecar 模式。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 執行緒阻塞 (Thread.Sleep)
+    位置: 第 50 行
+    代碼: Thread.Sleep(5000)
+    建議: 這會影響容器的並發處理能力。請改用 Task.Delay 搭配 async/await。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 手動建立執行緒 (Thread)
+    位置: 第 53 行
+    代碼: new Thread(() => {
+                Console.WriteLine("Background work...");
+            })
+    建議: 在容器中應由 Runtime 管理執行緒池。請改用 Task.Run 或 async/await。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] Windows 絕對路徑
+    位置: 第 61 行
+    代碼: "C:\\Logs\\app.log"
+    建議: Linux 容器無 C:/D: 槽。請改用 Path.Combine 或相對路徑。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] Windows 絕對路徑
+    位置: 第 62 行
+    代碼: @"D:\Backups\data.bak"
+    建議: Linux 容器無 C:/D: 槽。請改用 Path.Combine 或相對路徑。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 本地檔案寫入行為
+    位置: 第 65 行
+    代碼: File.WriteAllText(logPath, message)
+    建議: 容器磁碟是暫時性的。請改用雲端物件儲存（如 GCS/S3）或掛載 Persistent Volume。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 本地檔案寫入行為
+    位置: 第 72 行
+    代碼: File.AppendAllText("temp.txt", "Log entry")
+    建議: 容器磁碟是暫時性的。請改用雲端物件儲存（如 GCS/S3）或掛載 Persistent Volume。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 本地狀態/快取存儲
+    位置: 第 78 行
+    代碼: HttpContext.Current.Session
+    建議: 容器化應遵循無狀態(Stateless)原則。請改用 Redis 或 Memcached 進行分散式快取。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 本地狀態/快取存儲
+    位置: 第 79 行
+    代碼: HttpRuntime.Cache.Insert
+    建議: 容器化應遵循無狀態(Stateless)原則。請改用 Redis 或 Memcached 進行分散式快取。
+--------------------------------------------------
+
+檔案: tt.cs | [風險] 本地狀態/快取存儲
+    位置: 第 79 行
+    代碼: HttpRuntime.Cache
+    建議: 容器化應遵循無狀態(Stateless)原則。請改用 Redis 或 Memcached 進行分散式快取。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] 靜態記憶體狀態儲存 (Static State)
+    位置: 第 10 行
+    代碼: List<string> _userCache = new List<string>()
+    建議: 容器重啟後記憶體資料會消失。請改用 Redis 或資料庫儲存這類共用狀態。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] Windows 絕對路徑
+    位置: 第 15 行
+    代碼: "C:\\Logs\\app.log"
+    建議: Linux 容器無 C:/D: 槽。請改用 Path.Combine 或相對路徑。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] 本地檔案寫入行為
+    位置: 第 18 行
+    代碼: File.WriteAllText(logPath, "Starting process...")
+    建議: 容器磁碟是暫時性的。請改用雲端物件儲存（如 GCS/S3）或掛載 Persistent Volume。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] 本地時區依賴 (DateTime.Now)
+    位置: 第 21 行
+    代碼: DateTime.Now
+    建議: 容器預設為 UTC。請統一改用 DateTime.UtcNow，由前端或 API 層再轉換時區。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] 硬編碼網路連線
+    位置: 第 24 行
+    代碼: "http://localhost:5000/api"
+    建議: 硬編碼位址無法在雲端動態擴展。請將連線資訊移至 appsettings.json 或環境變數中。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] 硬編碼網路連線
+    位置: 第 27 行
+    代碼: "127.0.0.1"
+    建議: 硬編碼位址無法在雲端動態擴展。請將連線資訊移至 appsettings.json 或環境變數中。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] Windows 專屬組件依賴
+    位置: 第 30 行
+    代碼: Registry.LocalMachine.OpenSubKey
+    建議: Linux 容器不支援 Registry 與 Windows Service。請改用環境變數(ENV) 或 Sidecar 模式。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] Windows 專屬組件依賴
+    位置: 第 30 行
+    代碼: Registry.LocalMachine
+    建議: Linux 容器不支援 Registry 與 Windows Service。請改用環境變數(ENV) 或 Sidecar 模式。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] 伺服器標識依賴
+    位置: 第 33 行
+    代碼: Dns.GetHostName()
+    建議: 容器環境中 IP 與 HostName 隨時會變動。請改用 Service Name 或環境變數進行服務發現。
+--------------------------------------------------
+
+檔案: VulnerableCode.cs | [風險] 執行緒阻塞 (Thread.Sleep)
+    位置: 第 40 行
+    代碼: System.Threading.Thread.Sleep(1000)
+    建議: 這會影響容器的並發處理能力。請改用 Task.Delay 搭配 async/await。
+--------------------------------------------------
+

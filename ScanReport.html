@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html><html><head><meta charset='utf-8'><title>Scan Report</title>
+<style>
+body { font-family: sans-serif; background: #f4f7f9; padding: 30px; }
+.container { max-width: 1100px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+h1 { color: #2c3e50; }
+.stat { display: inline-block; padding: 15px 25px; margin-right: 10px; border-radius: 5px; color: white; font-weight: bold; }
+.stat-files { background: #3498db; } .stat-risks { background: #e74c3c; }
+table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+th { background: #34495e; color: white; }
+.code { background: #2d3436; color: #fab1a0; padding: 8px; border-radius: 4px; font-family: monospace; display: block; margin-top: 5px; }
+.suggest { color: #d35400; font-weight: bold; }
+</style></head><body>
+<div class='container'>
+<h1>🚀 容器化遷移規範掃描報告</h1>
+<div class='stat stat-files'>掃描檔案數: 2</div>
+<div class='stat stat-risks'>風險點總數: 20</div>
+<table><thead><tr><th>位置</th><th>風險項目</th><th>建議</th></tr></thead><tbody>
+<tr>
+<td><code>tt.cs</code><br><small>第 17 行</small></td>
+<td><strong>靜態記憶體狀態儲存 (Static State)</strong><code class='code'>List&lt;string&gt; UserCache = new List&lt;string&gt;()</code></td>
+<td class='suggest'>請改用 Redis 或資料庫儲存共用狀態。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 18 行</small></td>
+<td><strong>靜態記憶體狀態儲存 (Static State)</strong><code class='code'>Dictionary&lt;int, string&gt; SessionStore = new Dictionary&lt;int, string&gt;()</code></td>
+<td class='suggest'>請改用 Redis 或資料庫儲存共用狀態。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 19 行</small></td>
+<td><strong>靜態記憶體狀態儲存 (Static State)</strong><code class='code'>ConcurrentDictionary&lt;string, int&gt; RequestCounts = new ConcurrentDictionary&lt;string, int&gt;()</code></td>
+<td class='suggest'>請改用 Redis 或資料庫儲存共用狀態。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 25 行</small></td>
+<td><strong>HttpClient 連線管理</strong><code class='code'>new HttpClient()</code></td>
+<td class='suggest'>請改用 IHttpClientFactory 以避免 Socket 耗盡。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 30 行</small></td>
+<td><strong>本地時區依賴 (DateTime.Now)</strong><code class='code'>DateTime.Now</code></td>
+<td class='suggest'>容器預設為 UTC。請改用 DateTime.UtcNow。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 33 行</small></td>
+<td><strong>伺服器名稱依賴</strong><code class='code'>Environment.MachineName</code></td>
+<td class='suggest'>容器 ID 經常變動，不應作為業務邏輯依賴。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 36 行</small></td>
+<td><strong>伺服器標識依賴</strong><code class='code'>Dns.GetHostName()</code></td>
+<td class='suggest'>容器環境中 IP 與 HostName 隨時會變。請改用 Service Name。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 39 行</small></td>
+<td><strong>硬編碼網路連線</strong><code class='code'>"localhost"</code></td>
+<td class='suggest'>請將連線資訊移至配置檔案或環境變數。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 40 行</small></td>
+<td><strong>硬編碼網路連線</strong><code class='code'>"127.0.0.1"</code></td>
+<td class='suggest'>請將連線資訊移至配置檔案或環境變數。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 44 行</small></td>
+<td><strong>Windows 專屬組件依賴</strong><code class='code'>Microsoft.Win32.Registry.GetValue</code></td>
+<td class='suggest'>Linux 容器不支援 Registry。請改用環境變數。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 44 行</small></td>
+<td><strong>Windows 專屬組件依賴</strong><code class='code'>Microsoft.Win32.Registry</code></td>
+<td class='suggest'>Linux 容器不支援 Registry。請改用環境變數。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 50 行</small></td>
+<td><strong>執行緒阻塞 (Thread.Sleep)</strong><code class='code'>Thread.Sleep(5000)</code></td>
+<td class='suggest'>請改用 Task.Delay 搭配 async/await。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 53 行</small></td>
+<td><strong>手動建立執行緒 (Thread)</strong><code class='code'>new Thread(() =&gt; {
+                Console.WriteLine("Background work...");
+            })</code></td>
+<td class='suggest'>請改用 Task.Run 或 async/await。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 61 行</small></td>
+<td><strong>Windows 絕對路徑</strong><code class='code'>"C:\\Logs\\app.log"</code></td>
+<td class='suggest'>請改用 Path.Combine 或相對路徑。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 62 行</small></td>
+<td><strong>Windows 絕對路徑</strong><code class='code'>@"D:\Backups\data.bak"</code></td>
+<td class='suggest'>請改用 Path.Combine 或相對路徑。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 65 行</small></td>
+<td><strong>本地檔案寫入行為</strong><code class='code'>File.WriteAllText(logPath, message)</code></td>
+<td class='suggest'>容器磁碟是暫時性的。請改用雲端物件儲存或掛載 Persistent Volume。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 72 行</small></td>
+<td><strong>本地檔案寫入行為</strong><code class='code'>File.AppendAllText("temp.txt", "Log entry")</code></td>
+<td class='suggest'>容器磁碟是暫時性的。請改用雲端物件儲存或掛載 Persistent Volume。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 78 行</small></td>
+<td><strong>本地狀態/快取存儲</strong><code class='code'>HttpContext.Current.Session</code></td>
+<td class='suggest'>請改用 Redis 或 Memcached 進行分散式快取。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 79 行</small></td>
+<td><strong>本地狀態/快取存儲</strong><code class='code'>HttpRuntime.Cache.Insert</code></td>
+<td class='suggest'>請改用 Redis 或 Memcached 進行分散式快取。</td>
+</tr>
+<tr>
+<td><code>tt.cs</code><br><small>第 79 行</small></td>
+<td><strong>本地狀態/快取存儲</strong><code class='code'>HttpRuntime.Cache</code></td>
+<td class='suggest'>請改用 Redis 或 Memcached 進行分散式快取。</td>
+</tr>
+</tbody></table></div></body></html>
